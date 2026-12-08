@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DRQ Control — admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%230f0c24'/><path d='M3 3h4v4H3zM9 9h4v4H9z' fill='%23ff4d8d'/><path d='M9 3h4v4H9zM3 9h4v4H3z' fill='%234aedd9'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0c24;--panel:#171335;--panel2:#1f1a45;--line:rgba(255,255,255,.1);--text:#f3f1ff;--muted:#a9a4d0;--ok:#3ddc97;--bad:#ff4d6d;--warn:#ffd166;--acc:#7c5cff;
+  --font:'Readex Pro','Segoe UI',system-ui,sans-serif;--px:'Pixelify Sans',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.28),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(255,77,141,.18),transparent 60%),var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;background:none}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px;border-radius:6px}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 22px 80px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--px);font-weight:700;font-size:1.4rem}.logo small{display:block;font-family:var(--font);font-size:.7rem;font-weight:400;color:var(--muted)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 16px;border-radius:10px;font-weight:500;font-size:.9rem;background:var(--panel2);border:1px solid var(--line);transition:.15s}
+.btn:hover{background:#2a2459}.btn.pri{background:var(--acc);border-color:transparent}.btn.pri:hover{filter:brightness(1.15)}
+.btn.bad{background:var(--bad);border-color:transparent}.btn.ok{background:var(--ok);color:#06241a;border-color:transparent}.btn.sm{height:32px;padding:0 12px;font-size:.82rem}.btn[disabled]{opacity:.5;pointer-events:none}
+input,textarea,select{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:#0f0c24;padding:0 12px;outline:none}
+textarea{height:80px;padding:10px 12px;resize:vertical}input:focus,textarea:focus{border-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.stat b{display:block;font-size:1.9rem;font-weight:600}.stat span{color:var(--muted);font-size:.85rem}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.tools .s{max-width:320px;flex:1}
+.chips{display:flex;gap:6px}.chip{padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:.85rem}.chip[aria-pressed=true]{background:#fff;color:#14122b}
+.tw{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:12px 14px;text-align:start;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:.78rem;background:rgba(255,255,255,.03);position:sticky;top:0}
+tr.u{cursor:pointer;transition:background .15s}tr.u:hover{background:rgba(255,255,255,.05)}
+td small{display:block;color:var(--muted);margin-top:2px}
+.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--acc),#22d3ee);display:inline-grid;place-items:center;font-weight:600;vertical-align:middle;margin-inline-end:10px;flex:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:600}
+.pill.active{background:rgba(61,220,151,.16);color:var(--ok)}.pill.suspended{background:rgba(255,77,109,.18);color:var(--bad)}.pill.flag{background:rgba(255,209,102,.16);color:var(--warn)}
+.gate{min-height:80vh;display:grid;place-items:center;text-align:center}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px;max-width:460px;width:100%}
+.card h1{font-family:var(--px);font-size:1.7rem;margin-bottom:8px}.card p{color:var(--muted);line-height:1.7;margin-bottom:16px;font-size:.92rem}
+.card .stack{display:grid;gap:12px;text-align:start}.err{color:#ffb3c1;font-size:.85rem;min-height:1.2em}
+code{background:#0f0c24;border:1px solid var(--line);padding:3px 8px;border-radius:8px;font-size:.82rem;word-break:break-all;user-select:all}
+aside{position:fixed;inset:0 0 0 auto;width:min(560px,100%);background:var(--panel);border-inline-start:1px solid var(--line);z-index:50;overflow:auto;padding:22px;box-shadow:-30px 0 80px rgba(0,0,0,.6);animation:sl .25s ease-out}
+@keyframes sl{from{transform:translateX(40px);opacity:0}}
+.scrim{position:fixed;inset:0;background:rgba(5,3,15,.6);z-index:40}
+aside h2{font-size:1.3rem}aside h3{font-size:.95rem;margin:22px 0 10px;color:var(--muted);font-weight:500}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:.88rem}.kv dt{color:var(--muted)}.kv dd{word-break:break-all}
+.big{width:96px;height:96px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--acc),#22d3ee);display:grid;place-items:center;font-size:2rem;font-weight:600}
+.it{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:.86rem}.it span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.it small{color:var(--muted)}
+.bgp{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.fl{font-size:.82rem;padding:8px 10px;border-left:3px solid var(--warn);background:rgba(255,209,102,.08);border-radius:6px;margin-bottom:6px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#14122b;padding:11px 18px;border-radius:12px;font-weight:500;z-index:99;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root"><div class="gate"><p style="color:var(--muted)">Loading…</p></div></div>
+<script type="module">
+import { firebaseConfig } from '../firebase-config.js';
+import { esc, buildCursor } from '../shared.js';
+buildCursor();
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = $('#root');
+const S = { users: [], flags: [], q: '', filter: 'all', admin: null, subs: [], open: null };
+let FB;
+
+function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+const when = v => { const ms = v?.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 0); return ms ? new Date(ms).toLocaleString() : '—'; };
+const ago = v => { const ms = v?.toMillis ? v.toMillis() : 0; if (!ms) return '—'; const m = (Date.now() - ms) / 6e4; return m < 2 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const avatar = (u, big) => u.avatarThumb ? `<img class="${big ? 'big' : 'av'}" src="${esc(u.avatarThumb)}" alt="">` : `<span class="${big ? 'big' : 'av'}">${esc((u.name || '?')[0].toUpperCase())}</span>`;
+
+async function init() {
+  if (/PASTE|YOUR_/i.test(firebaseConfig?.apiKey || '')) { root.innerHTML = '<div class="gate"><div class="card"><h1>Not configured</h1><p>Open <code>firebase-config.js</code> in the main folder, paste your Firebase settings and upload it again.</p></div></div>'; return; }
+  const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [a, au, fs] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+  const app = a.initializeApp(firebaseConfig); FB = { ...au, ...fs, auth: au.getAuth(app), db: fs.getFirestore(app) };
+  FB.onAuthStateChanged(FB.auth, onAuth);
+}
+function loginView(msg) {
+  root.innerHTML = `<div class="gate"><div class="card"><h1>DRQ Control</h1><p>Admin sign-in. Only accounts listed in the <code>admins</code> collection can enter.</p>
+    <div class="stack"><button class="btn pri" id="g" style="height:44px">Continue with Google</button>
+    <input id="e" type="email" placeholder="Email" autocomplete="email"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="err" id="er">${msg || ''}</div><button class="btn" id="s" style="height:44px">Sign in with email</button></div></div></div>`;
+  $('#g').onclick = async () => { try { await FB.signInWithPopup(FB.auth, new FB.GoogleAuthProvider()); } catch (e) { $('#er').textContent = e.code === 'auth/popup-closed-by-user' ? '' : 'Sign-in failed: ' + e.code; } };
+  $('#s').onclick = async () => { try { await FB.signInWithEmailAndPassword(FB.auth, $('#e').value.trim(), $('#p').value); } catch (e) { $('#er').textContent = 'Wrong email or password.'; } };
+}
+async function onAuth(user) {
+  S.subs.forEach(u => u()); S.subs = []; S.admin = null;
+  if (!user) return loginView();
+  let ok = false;
+  try { ok = (await FB.getDoc(FB.doc(FB.db, 'admins', user.uid))).exists(); } catch (e) {}
+  if (!ok) {
+    root.innerHTML = `<div class="gate"><div class="card"><h1>No admin access</h1><p>This account is not an admin yet. To grant access, open the Firebase console → Firestore → create a collection <code>admins</code> with a document whose ID is the UID below (any field, e.g. <code>role: "admin"</code>), then reload.</p>
+      <p>Your UID:<br><code>${esc(user.uid)}</code></p><button class="btn" id="so">Sign out</button></div></div>`;
+    $('#so').onclick = () => FB.signOut(FB.auth); return;
+  }
+  S.admin = user;
+  S.subs.push(FB.onSnapshot(FB.collection(FB.db, 'users'), s => { S.users = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, e => toast('Cannot read users: ' + e.code)));
+  S.subs.push(FB.onSnapshot(FB.collection(FB.db, 'flags'), s => { S.flags = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at?.toMillis?.() || 0) - (a.at?.toMillis?.() || 0)); draw(); }, () => {}));
+  draw();
+}
+const flagsOf = id => S.flags.filter(f => f.uid === id);
+function draw() {
+  if (!S.admin) return;
+  const us = S.users, week = Date.now() - 7 * 864e5;
+  const stats = [[us.length, 'Accounts'], [us.filter(u => u.status === 'active').length, 'Active'], [us.filter(u => u.status === 'suspended').length, 'Suspended'], [us.filter(u => (u.createdAt?.toMillis?.() || 0) > week).length, 'New this week'], [S.flags.length, 'Safety flags']];
+  const q = S.q.toLowerCase();
+  const list = us.filter(u => (S.filter === 'all' || (S.filter === 'flagged' ? flagsOf(u.id).length : u.status === S.filter)) && (!q || ((u.name || '') + (u.email || '') + u.id).toLowerCase().includes(q)))
+    .sort((a, b) => (b.lastLogin?.toMillis?.() || 0) - (a.lastLogin?.toMillis?.() || 0));
+  const keep = { q: S.q, f: document.activeElement?.id };
+  root.innerHTML = `<header><div class="logo">DRQ Control<small>Account moderation · ${esc(S.admin.email || S.admin.uid)}</small></div><span class="sp"></span>
+      <a class="btn sm" href="../" target="_blank" rel="noopener">Open main site</a><button class="btn sm" id="so">Sign out</button></header>
+    <div class="stats">${stats.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="tools"><input class="s" id="q" type="search" placeholder="Search name, email or UID" value="${esc(S.q)}">
+      <div class="chips">${['all', 'active', 'suspended', 'flagged'].map(f => `<button class="chip" data-f="${f}" aria-pressed="${S.filter === f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}</div></div>
+    <div class="tw"><table><thead><tr><th>User</th><th>Sign-in</th><th>Joined</th><th>Last seen</th><th>Flags</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map(u => `<tr class="u" data-id="${u.id}"><td style="display:flex;align-items:center">${avatar(u)}<div>${esc(u.name || '—')}<small>${esc(u.email || '')}</small></div></td>
+        <td>${esc(u.provider || '—')}</td><td>${when(u.createdAt)}</td><td>${ago(u.lastLogin)}</td>
+        <td>${flagsOf(u.id).length ? `<span class="pill flag">${flagsOf(u.id).length}</span>` : '—'}</td>
+        <td><span class="pill ${u.status === 'suspended' ? 'suspended' : 'active'}">${esc(u.status || 'active')}</span></td>
+        <td style="text-align:end"><button class="btn sm ${u.status === 'suspended' ? 'ok' : 'bad'}" data-quick="${u.id}">${u.status === 'suspended' ? 'Reactivate' : 'Suspend'}</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:40px">No accounts match.</td></tr>'}
+    </tbody></table></div>`;
+  $('#so').onclick = () => FB.signOut(FB.auth);
+  const qi = $('#q'); qi.oninput = e => { S.q = e.target.value; draw(); }; if (keep.f === 'q') { qi.focus(); qi.setSelectionRange(S.q.length, S.q.length); }
+  $$('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; draw(); });
+  $$('tr.u').forEach(r => r.onclick = e => { if (e.target.closest('[data-quick]')) return; openUser(r.dataset.id); });
+  $$('[data-quick]').forEach(b => b.onclick = () => { const u = S.users.find(x => x.id === b.dataset.quick); u.status === 'suspended' ? setStatus(u, 'active') : openUser(u.id, true); });
+  if (S.open) refreshDrawer();
+}
+async function setStatus(u, status, reason = '') {
+  try {
+    await FB.updateDoc(FB.doc(FB.db, 'users', u.id), { status, statusReason: status === 'suspended' ? reason : '', statusAt: FB.serverTimestamp(), statusBy: S.admin.uid });
+    toast(status === 'suspended' ? 'Account suspended.' : 'Account reactivated.');
+  } catch (e) { toast('Failed: ' + (e.code || e.message)); }
+}
+async function openUser(id, focusSuspend) {
+  S.open = id; closeDrawer(true);
+  const sc = document.createElement('div'); sc.className = 'scrim'; sc.id = 'scrim'; sc.onclick = () => { S.open = null; closeDrawer(); };
+  const as = document.createElement('aside'); as.id = 'drawer'; document.body.append(sc, as);
+  as.innerHTML = '<p style="color:var(--muted)">Loading…</p>';
+  const [items, av, bg] = await Promise.all([
+    FB.getDocs(FB.collection(FB.db, 'users', id, 'items')).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []),
+    FB.getDoc(FB.doc(FB.db, 'users', id, 'prefs', 'avatar')).then(s => s.exists() ? s.data().data : '').catch(() => ''),
+    FB.getDoc(FB.doc(FB.db, 'users', id, 'prefs', 'bg')).then(s => s.exists() ? s.data().data : '').catch(() => '')
+  ]);
+  S.extra = { id, items, av, bg }; refreshDrawer(); if (focusSuspend) $('#why')?.focus();
+}
+function closeDrawer(silent) { $('#drawer')?.remove(); $('#scrim')?.remove(); if (!silent) S.open = null; }
+function refreshDrawer() {
+  const as = $('#drawer'), u = S.users.find(x => x.id === S.open); if (!as || !u || !S.extra || S.extra.id !== u.id) return;
+  const { items, av, bg } = S.extra, fl = flagsOf(u.id), sus = u.status === 'suspended', why = $('#why')?.value || '';
+  as.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:start;gap:10px"><div style="display:flex;gap:14px;align-items:center">${av ? `<img class="big" src="${esc(av)}" alt="">` : avatar(u, true)}<div><h2>${esc(u.name || '—')}</h2><span class="pill ${sus ? 'suspended' : 'active'}">${esc(u.status || 'active')}</span></div></div>
+      <button class="btn sm" id="x">Close</button></div>
+    <h3>Account</h3><dl class="kv"><dt>Email</dt><dd>${esc(u.email || '—')}</dd><dt>Sign-in</dt><dd>${esc(u.provider || '—')}</dd><dt>UID</dt><dd><code>${esc(u.id)}</code></dd>
+      <dt>Joined</dt><dd>${when(u.createdAt)}</dd><dt>Last seen</dt><dd>${when(u.lastLogin)}</dd><dt>About</dt><dd>${esc(u.bio || '—')}</dd>
+      ${sus ? `<dt>Suspended</dt><dd>${esc(u.statusReason || 'No reason given')}<br><small style="color:var(--muted)">${when(u.statusAt)}</small></dd>` : ''}</dl>
+    <h3>Moderation</h3>${sus ? '<button class="btn ok" id="re">Reactivate account</button>' : `<div style="display:grid;gap:10px"><textarea id="why" placeholder="Reason shown to the user (e.g. inappropriate profile image)">${esc(why)}</textarea><button class="btn bad" id="su">Suspend account</button></div>`}
+    <h3>Safety flags (${fl.length})</h3>${fl.map(f => `<div class="fl"><b>${esc(f.kind)}</b> · ${when(f.at)}<br>${esc(f.detail || '')}</div>`).join('') || '<small style="color:var(--muted)">None.</small>'}
+    ${bg ? `<h3>Background image</h3><img class="bgp" src="${esc(bg)}" alt=""><button class="btn sm bad" id="rbg" style="margin-top:8px">Remove background image</button>` : ''}
+    <h3>Content (${items.length})</h3>${items.map(i => `<div class="it"><span><b>${esc(i.title)}</b> <small>${esc(i.type)} · ${esc(i.url)}</small></span><button class="btn sm bad" data-di="${i.id}">Delete</button></div>`).join('') || '<small style="color:var(--muted)">Nothing saved.</small>'}`;
+  $('#x').onclick = () => { S.open = null; closeDrawer(); };
+  $('#su')?.addEventListener('click', async () => { await setStatus(u, 'suspended', $('#why').value.trim().slice(0, 200)); });
+  $('#re')?.addEventListener('click', () => setStatus(u, 'active'));
+  $('#rbg')?.addEventListener('click', async () => { try { await FB.deleteDoc(FB.doc(FB.db, 'users', u.id, 'prefs', 'bg')); S.extra.bg = ''; refreshDrawer(); toast('Image removed.'); } catch (e) { toast('Failed: ' + e.code); } });
+  $$('[data-di]').forEach(b => b.onclick = async () => { try { await FB.deleteDoc(FB.doc(FB.db, 'users', u.id, 'items', b.dataset.di)); S.extra.items = S.extra.items.filter(x => x.id !== b.dataset.di); refreshDrawer(); toast('Item deleted.'); } catch (e) { toast('Failed: ' + e.code); } });
+}
+init().catch(e => { console.error(e); root.innerHTML = '<div class="gate"><div class="card"><h1>Could not load</h1><p>Check your connection and reload.</p></div></div>'; });
+</script>
+</body>
+</html>
